@@ -1,7 +1,7 @@
-# agentty Discord automation
+# xibe Discord automation
 
-- **`bot.py`**: the always-on bot (runs here as `agentty-bot.service`).
-- **`acp_brain.py`**: drives the real `agentty acp` agent so the bot answers from the actual source.
+- **`bot.py`**: the always-on bot (runs here as `xibe-bot.service`).
+- **`acp_brain.py`**: drives the real `xibe acp` agent so the bot answers from the actual source.
 - **`gh.py`**: a small async GitHub client that uses ETags, so idle polling costs nothing.
 - **`setup_server.py`**: one-shot server provisioner (identity, channels, #start-here, invite).
 - **`setup_github_to_discord.py`**: creates the webhooks that feed `#github`.
@@ -64,15 +64,33 @@ State (last release seen, star mark, notify prefs) lives in `state.json`, which 
 2. `cp .env.example .env` and fill it in. Never commit `.env`.
 3. `python3 -m venv .venv && .venv/bin/python -m pip install -r requirements.txt`
 4. New server? Run `.venv/bin/python setup_server.py` once.
-5. Run `.venv/bin/python bot.py`, or use systemd:
+5. Run `.venv/bin/python bot.py`, or use systemd
+   (`/etc/systemd/system/xibe-bot.service`):
 
 ```ini
+[Unit]
+Description=xibe Discord bot
+After=network-online.target
+Wants=network-online.target
+
 [Service]
 User=ayush
-WorkingDirectory=/home/ayush/projects/agentty-community/bot
-EnvironmentFile=/home/ayush/projects/agentty-community/bot/.env
-ExecStart=/home/ayush/projects/agentty-community/bot/.venv/bin/python -u bot.py
+WorkingDirectory=/home/ayush/projects/xibe-community/bot
+EnvironmentFile=/home/ayush/projects/xibe-community/bot/.env
+ExecStart=/home/ayush/projects/xibe-community/bot/.venv/bin/python -u bot.py
 Restart=always
+
+[Install]
+WantedBy=multi-user.target
 ```
+
+### Before the rename (agentty)
+
+An `.env` written for the agentty-era bot keeps working: `XIBE_BIN` and
+`PUBLIC_XIBE_HOME` fall back to `AGENTTY_BIN` / `PUBLIC_AGENTTY_HOME`,
+`GITHUB_REPO=agentty-org/agentty` is mapped to `xibe-ai/xibe`, the bot runs
+`agentty` when `xibe` isn't on `PATH`, and the default public clone/home fall
+back to `~/.cache/agentty-bot/*` when `~/.cache/xibe-bot/*` doesn't exist yet.
+All of it lives in [`legacy.py`](legacy.py).
 
 > ⚠️ The bot token is a full credential. If it leaks, **Reset Token** immediately.

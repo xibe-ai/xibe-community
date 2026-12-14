@@ -4,13 +4,13 @@ and print the webhook URLs to store as GitHub Actions secrets.
 
 Repo activity is SPLIT across channels by event type. Because Discord's native
 `/github` adapter is one-channel-per-webhook, the routing itself lives in a
-GitHub Actions workflow (.github/workflows/discord-activity.yml in the agentty
+GitHub Actions workflow (.github/workflows/discord-activity.yml in the xibe
 repo) that forwards each event's raw payload to the matching channel webhook —
 so Discord still renders every event natively, just in the right channel.
 
 This script only provisions the Discord side (idempotent): channels + webhooks.
 It then prints `gh secret set …` commands to wire the workflow. Run those with
-`gh` authed as an agentty-repo admin.
+`gh` authed as a xibe-repo admin.
 
 Channel: #github (public, read-only) gets four webhooks, one per secret:
   DISCORD_WH_COMMITS   <- push
@@ -33,13 +33,13 @@ import urllib.request
 
 GUILD_ID = os.environ.get("DISCORD_GUILD_ID", "")
 TOKEN = os.environ.get("DISCORD_BOT_TOKEN", "")
-UA = "DiscordBot (https://agentty.org, 1.0)"
+UA = "DiscordBot (https://xibe.ai, 1.0)"
 
 # All four GitHub Actions secrets point at webhooks in ONE public #github
 # channel (the workflow still routes by type, so splitting again later is just
 # a matter of moving a webhook). channel name -> topic, [secret names]
 GITHUB_CHANNEL = "github"
-GITHUB_TOPIC = "Live feed of agentty-org/agentty — commits, issues, PRs, reviews, stars & forks."
+GITHUB_TOPIC = "Live feed of xibe-ai/xibe — commits, issues, PRs, reviews, stars & forks."
 SECRETS = ["DISCORD_WH_COMMITS", "DISCORD_WH_ACTIVITY", "DISCORD_WH_RELEASES", "DISCORD_WH_STARS"]
 
 
@@ -102,11 +102,11 @@ def main() -> None:
     for secret in SECRETS:
         url = ensure_webhook(cid, "gh-" + secret.removeprefix("DISCORD_WH_").lower())
         print(f"  #{GITHUB_CHANNEL} {cid}  webhook {secret}")
-        secret_cmds.append(f"gh secret set {secret} -R agentty-org/agentty -b '{url}'")
+        secret_cmds.append(f"gh secret set {secret} -R xibe-ai/xibe -b '{url}'")
 
     print("\n✅ Discord side ready. Now wire the routing workflow by running "
-          "these in the agentty repo (gh authed as a repo admin):\n")
-    print("cd ~/projects/agentty")
+          "these in the xibe repo (gh authed as a repo admin):\n")
+    print("cd ~/projects/xibe")
     for cmd in secret_cmds:
         print(cmd)
     print("\nThe workflow .github/workflows/discord-activity.yml then forwards "

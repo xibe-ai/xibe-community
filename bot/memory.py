@@ -1,4 +1,4 @@
-"""Community memory: a local full-text index of everything said on the agentty
+"""Community memory: a local full-text index of everything said on the xibe
 Discord and everything on GitHub (issues, PRs, commits, releases).
 
 Retrieval runs here, locally and for free (SQLite FTS5, bm25 ranking). The agent
@@ -21,7 +21,7 @@ had has have he her him his how i if in into is it its just me my no not of on o
 she so some than that the their them then there these they this those to too up us was
 we were what when where which who why will with would you your yours about also any get
 got like make more most much need only out over please should still thing think want way
-right wrong true correct really actually agentty bot yes yeah ok okay hey hi thanks""".split())
+right wrong true correct really actually xibe agentty bot yes yeah ok okay hey hi thanks""".split())
 
 
 def _now() -> str:

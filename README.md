@@ -1,23 +1,24 @@
-# agentty community
+# xibe community
 
-Everything for the [agentty](https://github.com/agentty-org/agentty) community:
+Everything for the [xibe](https://github.com/xibe-ai/xibe) community:
 the Discord bot, the server provisioner, and brand assets.
+xibe used to be called agentty; the IRC channel is still `#agentty` on Libera.
 
 ## Layout
 
 - **`brand/`**: logo, chevron icon, animated welcome and icon (GIF/SVG), server
   banner, and the ANSI wordmark. All of it is derived pixel-for-pixel from
-  agentty's in-app welcome-screen wordmark. The GIF renderers are included.
+  xibe's in-app welcome-screen wordmark. The GIF renderers are included.
 - **`bot/`**: the Discord side. See [`bot/README.md`](bot/README.md).
-  - `bot.py` is the always-on bot. It answers through the real agentty agent,
+  - `bot.py` is the always-on bot. It answers through the real xibe agent,
     threads #help questions, unfurls `#123`, files issues, posts release cards,
     and DMs the owner about joins, GitHub events, and a daily pulse.
-  - `acp_brain.py` drives `agentty acp` read-only over stdio.
+  - `acp_brain.py` drives `xibe acp` read-only over stdio.
   - `gh.py` is a small ETag-cached GitHub client.
   - `setup_server.py` is the one-shot provisioner for the small layout:
     INFO (`#start-here` `#releases` `#github`) + CAMPFIRE (`#campfire` `#help` `#bugs`).
   - `setup_github_to_discord.py` creates the `#github` webhooks and prints the
-    `gh secret set` commands. The routing lives in agentty's
+    `gh secret set` commands. The routing lives in xibe's
     `.github/workflows/discord-activity.yml`, which forwards every event through
     Discord's native `/github` adapter.
 

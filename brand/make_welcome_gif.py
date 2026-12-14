@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Render the agentty welcome-screen wordmark animation to a GIF (and PNG frames).
+"""Render the xibe welcome-screen wordmark animation to a GIF (and PNG frames).
 
 This reproduces maya's WelcomeScreen sigil animation pixel-for-pixel:
   • Phase 1 — per-letter cascade drop: 100 ms stagger, 500 ms cubic-ease-out,
@@ -7,27 +7,29 @@ This reproduces maya's WelcomeScreen sigil animation pixel-for-pixel:
   • Phase 2 — per-letter sine bob: ±1.5 px, 2200 ms period, 0.7 rad phase/letter.
   • Heartbeat — an 80 ms bright-white flash every 3200 ms after the cascade.
 
-The 6×7 glyph bitmaps, the ">AGENTTY" text, the 1-px spacer, and the sigil
+The 6×7 glyph bitmaps, the ">XIBE" text, the 1-px spacer, and the sigil
 magenta are the same values the C++ widget uses, so the GIF matches what you see
-in the terminal. Output: community/brand/agentty-welcome.gif
+in the terminal. Output: brand/xibe-welcome.gif (next to this script)
 """
 
 from __future__ import annotations
 
 import math
+from pathlib import Path
+
 from PIL import Image
+
+OUT = Path(__file__).resolve().with_name("xibe-welcome.gif")
 
 # ── the exact maya 6×7 glyphs ──────────────────────────────────────────────
 G = {
     '>': ["      ", "#  #  ", "## ## ", " ## ##", "## ## ", "#  #  ", "      "],
-    'A': ["  ##  ", " #  # ", "#    #", "######", "#    #", "#    #", "#    #"],
-    'G': [" #### ", "#    #", "#     ", "#  ###", "#    #", "#    #", " #### "],
+    'X': ["#    #", " #  # ", "  ##  ", "  ##  ", "  ##  ", " #  # ", "#    #"],
+    'I': ["######", "  ##  ", "  ##  ", "  ##  ", "  ##  ", "  ##  ", "######"],
+    'B': ["##### ", "#    #", "#    #", "##### ", "#    #", "#    #", "##### "],
     'E': ["######", "#     ", "#     ", "##### ", "#     ", "#     ", "######"],
-    'N': ["#    #", "##   #", "# #  #", "#  # #", "#   ##", "#    #", "#    #"],
-    'T': ["######", "  ##  ", "  ##  ", "  ##  ", "  ##  ", "  ##  ", "  ##  "],
-    'Y': ["#    #", "#    #", " #  # ", "  ##  ", "  ##  ", "  ##  ", "  ##  "],
 }
-TEXT = ">AGENTTY"
+TEXT = ">XIBE"
 FW, FH, SPACER = 6, 7, 1
 PAD_TOP, PAD_BOTTOM = 3, 3          # extra room for the drop + bob
 PW = len(TEXT) * FW + (len(TEXT) - 1) * SPACER
@@ -131,7 +133,7 @@ def main() -> None:
         prev = to_p(f)  # compare against the true (non-holed) previous frame
 
     out[0].save(
-        "community/brand/agentty-welcome.gif",
+        OUT,
         save_all=True,
         append_images=out[1:],
         duration=int(1000 / FPS),
@@ -140,7 +142,7 @@ def main() -> None:
         disposal=1,
         transparency=TRANSP,
     )
-    print(f"wrote community/brand/agentty-welcome.gif ({n} frames, {PW*SCALE}x{PH*SCALE})")
+    print(f"wrote {OUT.name} ({n} frames, {PW*SCALE}x{PH*SCALE})")
 
 
 if __name__ == "__main__":

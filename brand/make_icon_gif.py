@@ -1,17 +1,21 @@
 #!/usr/bin/env python3
-"""Render the agentty square icon (the ">" chevron) as a seamless animated GIF.
+"""Render the xibe square icon (the ">" chevron) as a seamless animated GIF.
 
 Same slow, subtle bob + soft heartbeat as the wordmark, but on the 512-tile
 chevron mark. Note: Discord *server* icons can't be animated (static PNG only) —
-use this for the README/web/socials, and `agentty-icon.png` for the server icon.
+use this for the README/web/socials, and `xibe-icon.png` for the server icon.
 
-Output: community/brand/agentty-icon.gif
+Output: brand/xibe-icon.gif (next to this script)
 """
 
 from __future__ import annotations
 
 import math
+from pathlib import Path
+
 from PIL import Image
+
+OUT = Path(__file__).resolve().with_name("xibe-icon.gif")
 
 # The ">" chevron glyph (maya 6×7 font).
 CHEV = ["      ", "#  #  ", "## ## ", " ## ##", "## ## ", "#  #  ", "      "]
@@ -153,7 +157,7 @@ def main() -> None:
         out.append(cur)
 
     out[0].save(
-        "community/brand/agentty-icon.gif",
+        OUT,
         save_all=True,
         append_images=out[1:],
         duration=int(1000 / FPS),
@@ -162,7 +166,7 @@ def main() -> None:
         disposal=1,
         transparency=TRANSP,
     )
-    print(f"wrote community/brand/agentty-icon.gif ({n} frames, {S}x{S})")
+    print(f"wrote {OUT.name} ({n} frames, {S}x{S})")
 
 
 if __name__ == "__main__":

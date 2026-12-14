@@ -13,7 +13,10 @@ import time
 
 import aiohttp
 
-REPO = os.environ.get("GITHUB_REPO", "agentty-org/agentty")
+import legacy
+
+# xibe-ai/xibe by default; an old GITHUB_REPO=agentty-org/agentty maps to it.
+REPO = legacy.repo(os.environ.get("GITHUB_REPO"))
 API = "https://api.github.com"
 
 
@@ -44,7 +47,7 @@ class GitHub:
         if self._session is None or self._session.closed:
             h = {"Accept": "application/vnd.github+json",
                  "X-GitHub-Api-Version": "2022-11-28",
-                 "User-Agent": "agentty-community-bot"}
+                 "User-Agent": "xibe-community-bot"}
             if self.token:
                 h["Authorization"] = f"Bearer {self.token}"
             self._session = aiohttp.ClientSession(

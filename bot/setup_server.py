@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""One-shot agentty Discord server provisioner.
+"""One-shot xibe Discord server provisioner.
 
 Given a bot token + guild (server) ID in a local .env, this configures the whole
 server via the Discord REST API:
@@ -51,26 +51,26 @@ API = "https://discord.com/api/v10"
 BRAND = Path(__file__).resolve().parent.parent / "brand"
 
 # ── server identity ─────────────────────────────────────────────────────────
-SERVER_NAME = "agentty"
+SERVER_NAME = "xibe"
 SERVER_DESCRIPTION = (
-    "The home of agentty — a fast, native terminal coding agent with local RAG "
+    "The home of xibe — a fast, native terminal coding agent with local RAG "
     "and Smart Mode. Help, ideas, and showcase."
 )
-ICON_FILE = BRAND / "agentty-icon.png"
-BANNER_FILE = BRAND / "agentty-server-banner.png"
+ICON_FILE = BRAND / "xibe-icon.png"
+BANNER_FILE = BRAND / "xibe-server-banner.png"
 
 # ── channel layout ──────────────────────────────────────────────────────────
 # (category, [(channel, topic), ...]). Kept small on purpose: one place where
 # everything happens (#campfire). Add channels only when it gets too busy.
 LAYOUT = [
     ("📢 INFO", [
-        ("start-here", "What agentty is, where things live, and how to ask the bot."),
-        ("releases", "Every agentty release, the moment it drops. 🚀"),
-        ("github", "Live feed of agentty-org/agentty — commits, issues, PRs, reviews, stars & forks."),
+        ("start-here", "What xibe is, where things live, and how to ask the bot."),
+        ("releases", "Every xibe release, the moment it drops. 🚀"),
+        ("github", "Live feed of xibe-ai/xibe — commits, issues, PRs, reviews, stars & forks."),
     ]),
     ("🔥 CAMPFIRE", [
         ("campfire", "The town square — chat, ideas, feedback, hot takes, show-and-tell. When in doubt, post here. 🔥"),
-        ("help", "Stuck? Ask here — include your OS, agentty version, and what you ran."),
+        ("help", "Stuck? Ask here — include your OS, xibe version, and what you ran."),
         ("bugs", "Something broke? Post it here. Right-click a message → Apps → Send to GitHub issue."),
     ]),
 ]
@@ -80,25 +80,25 @@ INFO_CATEGORY = "📢 INFO"
 DENY_POST = (1 << 11) | (1 << 35) | (1 << 36) | (1 << 38)   # send, threads, send-in-threads
 
 START_HERE = (
-    "## 🔥 welcome to the agentty campfire\n\n"
-    "**agentty** is a native terminal coding agent. It ships as one fast C++ "
+    "## 🔥 welcome to the xibe campfire\n\n"
+    "**xibe** is a native terminal coding agent. It ships as one fast C++ "
     "binary, has local RAG over your code and docs, and Smart Mode picks the "
     "model and effort for each turn. A small, opinionated group hangs out here.\n\n"
     "**Where things are**\n"
     "{campfire} — **everything happens here.** Chat, ideas, feedback, hot takes, show-and-tell.\n"
     "{help} — stuck? Post your question and you'll get a thread with an answer right away.\n"
-    "{bugs} — something broke? Include `agentty --version`, your OS, and your terminal.\n"
+    "{bugs} — something broke? Include `xibe --version`, your OS, and your terminal.\n"
     "{releases} — a ping each time a new version drops.\n"
     "{github} — live feed of the repo: commits, issues, PRs, stars.\n\n"
-    "**The bot is agentty itself**, running against its own source. It reads the "
+    "**The bot is xibe itself**, running against its own source. It reads the "
     "code before it answers.\n"
     "• @mention it, reply to it, DM it, or use `/ask`. Reply to its answer to keep going.\n"
     "• Write `#123` in chat to show that issue or PR.\n"
     "• Right-click any message → **Apps → Send to GitHub issue**.\n"
     "• `/install` `/docs` `/release` `/stats` `/search` `/bug`\n\n"
     "**One rule:** be kind. Assume good faith. That's it.\n\n"
-    "📖 <https://agentty.org/docs/> · 💻 <https://github.com/agentty-org/agentty> · "
-    "⬇️ `curl -fsSL https://agentty.org/install.sh | sh`"
+    "📖 <https://xibe.ai/docs/> · 💻 <https://github.com/xibe-ai/xibe> · "
+    "⬇️ `curl -fsSL https://xibe.ai/install.sh | sh`"
 )
 
 

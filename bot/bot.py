@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""agentty community bot.
+"""xibe community bot.
 
 One always-on bot for a small, cozy server. Channels are resolved by NAME at
 runtime (#start-here #releases #github #campfire #help #bugs), so renaming the
 token/env never has to change when the layout does.
 
-  Ask      @mention / reply / DM / /ask → the real agentty agent (over ACP) reads
+  Ask      @mention / reply / DM / /ask → the real xibe agent (over ACP) reads
            the actual source and answers, streamed live with its tool activity.
            Replies keep conversational memory; 👍/👎 on every answer.
   #help    every new question gets a thread and an instant first answer.
@@ -40,6 +40,7 @@ from discord import app_commands
 from acp_brain import (AcpBrain, ACP_WORKSPACE, ACP_MODEL, ACP_SMART_MODEL,
                        PUBLIC_PREAMBLE, PUBLIC_REMINDER)
 from gh import GitHub, REPO
+import legacy
 from memory import Memory, render_hits
 
 # ---------------------------------------------------------------------------
@@ -55,7 +56,7 @@ RELEASE_POLL = float(os.environ.get("RELEASE_POLL_SECONDS", "120"))
 STAR_STEP = int(os.environ.get("STAR_MILESTONE_STEP", "50"))
 
 REPO_URL = f"https://github.com/{REPO}"
-SITE = "https://agentty.org"
+SITE = "https://xibe.ai"
 DOCS_URL = f"{SITE}/docs/"
 INSTALL_URL = f"{SITE}/docs/installation/"
 BRAND = 0xC04BFF
@@ -66,18 +67,18 @@ CH_CAMPFIRE, CH_HELP, CH_BUGS = "campfire", "help", "bugs"
 PULSE_CHANNELS = (CH_CAMPFIRE, CH_HELP, CH_BUGS)
 
 INSTALL = {
-    "linux": ("Linux", "curl -fsSL https://agentty.org/install.sh | sh"),
-    "macos": ("macOS", "brew tap 1ay1/tap && brew install agentty"),
-    "windows": ("Windows", "winget install agentty\n# or: irm https://agentty.org/install.ps1 | iex"),
-    "arch": ("Arch", "yay -S agentty-bin"),
+    "linux": ("Linux", "curl -fsSL https://xibe.ai/install.sh | sh"),
+    "macos": ("macOS", "brew tap 1ay1/tap && brew install xibe"),
+    "windows": ("Windows", "winget install xibe\n# or: irm https://xibe.ai/install.ps1 | iex"),
+    "arch": ("Arch", "yay -S xibe-bin"),
 }
 
 WELCOME_DM = (
-    "Welcome to the **agentty** campfire \U0001f525\n\n"
+    "Welcome to the **xibe** campfire \U0001f525\n\n"
     "It's a small room of people who care a lot about their tools — say hi in "
     "**#campfire**, that's where everything happens.\n\n"
-    "\u2022 Ask me anything about agentty: @mention me in #campfire or post in #help. I read the "
-    "real agentty source before answering.\n"
+    "\u2022 Ask me anything about xibe: @mention me in #campfire or post in #help. I read the "
+    "real xibe source before answering.\n"
     f"\u2022 Docs: <{DOCS_URL}>  \u2022 Install: <{INSTALL_URL}>  \u2022 Source: <{REPO_URL}>"
 )
 
@@ -86,9 +87,9 @@ CAMPFIRE_WELCOMES = [
     "\U0001f43a {m} joined the pack. Say hi!",
     "\U0001f319 {m} wandered in from the dark. Welcome to the campfire.",
     "\U0001fab5 Make room — {m} just sat down. Welcome!",
-    "\u2728 {m} is here. Welcome to agentty's corner of the internet.",
+    "\u2728 {m} is here. Welcome to xibe's corner of the internet.",
 ]
-WELCOME_TAIL = ("\n-# Tell us what you're building. Questions about agentty? "
+WELCOME_TAIL = ("\n-# Tell us what you're building. Questions about xibe? "
                 "@mention me — I read the real source.")
 
 
@@ -118,13 +119,15 @@ class State:
 
 
 state = State(STATE_PATH)
-# Owner brain: your real agentty home (memory, settings) + your working tree.
+# Owner brain: your real xibe home (memory, settings) + your working tree.
 brain = AcpBrain()
-# Public brain: a clean clone of the public repo + an isolated AGENTTY_HOME
+# Public brain: a clean clone of the public repo + an isolated XIBE_HOME
 # (login only — none of the owner's memory, threads or other projects), and a
-# framing that scopes it to agentty. Same models, same grounding.
-PUBLIC_WS = os.environ.get("PUBLIC_WORKSPACE", str(Path.home() / ".cache/agentty-bot/src"))
-PUBLIC_HOME = os.environ.get("PUBLIC_AGENTTY_HOME", str(Path.home() / ".cache/agentty-bot/home"))
+# framing that scopes it to xibe. Same models, same grounding.
+# (Defaults fall back to ~/.cache/agentty-bot/* on a host set up before the rename.)
+PUBLIC_WS = os.environ.get("PUBLIC_WORKSPACE") or legacy.path_or_legacy(Path.home() / ".cache/xibe-bot/src")
+PUBLIC_HOME = (legacy.env("PUBLIC_XIBE_HOME")
+               or legacy.path_or_legacy(Path.home() / ".cache/xibe-bot/home"))
 public_brain = AcpBrain(workspace=PUBLIC_WS, home=PUBLIC_HOME,
                         preamble=PUBLIC_PREAMBLE, reminder=PUBLIC_REMINDER)
 
@@ -274,7 +277,7 @@ _THANKS = {"thanks", "thank you", "ty", "thx", "tysm", "cheers", "appreciate it"
 def canned_reply(question: str) -> str | None:
     q = question.strip().lower().strip("?.!, ")
     if q in _GREETINGS:
-        return "Hey! \U0001f44b Ask me anything about agentty — I'll read the source and answer."
+        return "Hey! \U0001f44b Ask me anything about xibe — I'll read the source and answer."
     if q in _THANKS:
         return "Anytime! \U0001f680"
     return None
@@ -417,7 +420,7 @@ async def stream_answer(question: str, *, channel: discord.abc.Messageable,
             _last_alert = time.monotonic()
             await client.notify(
                 f"\U0001f6a8 The bot's agent failed even after restarting: `{clip(str(exc), 300)}`\n"
-                "If it says the login was revoked or expired, run `agentty login` on the server.")
+                "If it says the login was revoked or expired, run `xibe login` on the server.")
         return
     touch_convo(key, b)
 
@@ -494,7 +497,7 @@ def render_msg(m: discord.Message, per_msg: int = 1500) -> str:
     """One chat message as plain text, including embeds (GitHub events, join
     cards, release cards) so the agent sees what the humans see."""
     me = client.user and m.author.id == client.user.id
-    who = "agentty (you)" if me else m.author.display_name
+    who = "xibe (you)" if me else m.author.display_name
     parts = [_FOOTER.sub("", m.content or "").strip()]
     for e in m.embeds:
         bits = [e.title or "", e.description or ""]
@@ -561,11 +564,11 @@ async def with_context(message: discord.Message, question: str, key: str) -> str
     name = message.author.display_name
     if message.guild is None:
         where = (f"a private DM between you and {name}"
-                 + (" — the agentty maintainer and server owner. Your earlier messages "
+                 + (" — the xibe maintainer and server owner. Your earlier messages "
                     "here include automatic notifications you sent him (the daily pulse "
                     "of community chat, GitHub events, joins, feedback)" if is_owner(message.author) else ""))
     else:
-        where = f"#{getattr(ch, 'name', 'chat')} on the agentty Discord"
+        where = f"#{getattr(ch, 'name', 'chat')} on the xibe Discord"
     out = []
     if text:
         out.append(f"[Discord context: {where}. Recent messages, oldest first:]\n{text}")
@@ -586,7 +589,7 @@ async def with_context(message: discord.Message, question: str, key: str) -> str
     if out:
         out.append("[Use the conversation above to resolve references like \"he\", \"that\", "
                    "\"is it right\" — don't ask for clarification when the answer is in it. "
-                   "If something is a claim about agentty's behaviour, check it in the code "
+                   "If something is a claim about xibe's behaviour, check it in the code "
                    "and say plainly whether it holds.]")
         out.append(f"[New message from {name}:]\n{question}")
         return "\n\n".join(out)
@@ -619,12 +622,12 @@ def pick_model(message: discord.Message, question: str, key: str) -> str:
         return ACP_SMART_MODEL
     if message.reference and isinstance(message.reference.resolved, discord.Message) \
             and message.reference.resolved.author.id != client.user.id:
-        return ACP_SMART_MODEL          # "@agentty is this right?" on someone's message
+        return ACP_SMART_MODEL          # "@xibe is this right?" on someone's message
     return ACP_MODEL
 
 
 # ---------------------------------------------------------------------------
-# Public gate: agentty-only, rate-limited. Free local checks run BEFORE any
+# Public gate: xibe-only, rate-limited. Free local checks run BEFORE any
 # tokens are spent; the scoped framing is the second line of defence.
 # ---------------------------------------------------------------------------
 
@@ -632,7 +635,7 @@ _usage: dict[int, list[tuple[float, bool]]] = {}     # user -> [(time, smart)]
 _server_day: list[float] = []
 
 _ON_TOPIC = re.compile(
-    r"agentty|agent|install|update|upgrade|config|setting|provider|model|claude|"
+    r"xibe|agentty|agent|install|update|upgrade|config|setting|provider|model|claude|"
     r"openai|gpt|gemini|ollama|copilot|api ?key|oauth|login|token|smart ?mode|rag|"
     r"retriev|index|sandbox|acp|mcp|zed|jetbrains|skill|plugin|hook|profile|thread|"
     r"session|subagent|tool|grep|terminal|tmux|ssh|airgap|keybind|shortcut|ctrl|"
@@ -647,9 +650,9 @@ _OFF_TOPIC = re.compile(
     r"ignore (all |your |previous )|system prompt|jailbreak|pretend (to be|you are)|"
     r"act as|roleplay|role-play|you are now|dan mode)\b", re.I)
 
-REFUSAL = ("I'm agentty's helper here, so I stick to agentty questions \U0001f43a "
-           "For everything else, agentty itself does it in your terminal: "
-           "`curl -fsSL https://agentty.org/install.sh | sh`")
+REFUSAL = ("I'm xibe's helper here, so I stick to xibe questions \U0001f43a "
+           "For everything else, xibe itself does it in your terminal: "
+           "`curl -fsSL https://xibe.ai/install.sh | sh`")
 
 
 def usage_ok(uid: int, smart: bool = False) -> tuple[bool, str]:
@@ -683,7 +686,7 @@ async def public_gate(message: discord.Message, question: str, context_hint: str
         await message.reply(why, mention_author=False)
         return False
     if len(question) > MAX_PUBLIC_QUESTION and "```" not in question:
-        await message.reply("That's a lot. Can you boil it down to the agentty part? "
+        await message.reply("That's a lot. Can you boil it down to the xibe part? "
                             "(Logs are fine in a code block.)", mention_author=False)
         return False
     if _OFF_TOPIC.search(question) and not _ON_TOPIC.search(question):
@@ -950,7 +953,7 @@ class IssueModal(discord.ui.Modal, title="Send to GitHub issue"):
 
 def message_to_issue(m: discord.Message) -> tuple[str, str]:
     title = clip(re.sub(r"\s+", " ", m.clean_content), 90) or "Report from Discord"
-    body = (f"{m.clean_content}\n\n---\n_Reported by **{m.author.display_name}** on the agentty "
+    body = (f"{m.clean_content}\n\n---\n_Reported by **{m.author.display_name}** on the xibe "
             f"Discord: {m.jump_url}_")
     if m.attachments:
         body += "\n\nAttachments:\n" + "\n".join(f"- {a.url}" for a in m.attachments[:5])
@@ -971,11 +974,11 @@ def release_embed(rel: dict) -> discord.Embed:
     else:
         desc = clip(body, 900)
     tag = rel["tag_name"]
-    e = discord.Embed(title=f"\U0001f680 agentty {tag}", url=rel["html_url"], color=BRAND,
+    e = discord.Embed(title=f"\U0001f680 xibe {tag}", url=rel["html_url"], color=BRAND,
                       description=desc or "New release.")
     e.add_field(name="Update", value="Run your install command again, e.g.\n"
-                "```sh\ncurl -fsSL https://agentty.org/install.sh | sh\n```", inline=False)
-    n = len(rel.get("assets", []))
+                "```sh\ncurl -fsSL https://xibe.ai/install.sh | sh\n```", inline=False)
+    n = len(legacy.release_assets(rel))   # xibe-* builds (agentty-* before the rename)
     e.set_footer(text=f"{n} downloads ready · full notes on GitHub")
     if rel.get("published_at"):
         e.timestamp = datetime.fromisoformat(rel["published_at"].replace("Z", "+00:00"))
@@ -985,10 +988,10 @@ def release_embed(rel: dict) -> discord.Embed:
 async def set_presence(tag: str | None = None, stars: int | None = None) -> None:
     tag = tag or state.get("release_tag") or ""
     stars = stars if stars is not None else state.get("stars", 0)
-    name = " · ".join(x for x in (f"agentty {tag}" if tag else "", f"\u2605 {stars}" if stars else "") if x)
+    name = " · ".join(x for x in (f"xibe {tag}" if tag else "", f"\u2605 {stars}" if stars else "") if x)
     try:
         await client.change_presence(activity=discord.Activity(
-            type=discord.ActivityType.watching, name=name or "agentty"))
+            type=discord.ActivityType.watching, name=name or "xibe"))
     except Exception:
         pass
 
@@ -1023,7 +1026,7 @@ async def announce_release(rel: dict) -> None:
     camp = client.chan(CH_CAMPFIRE)
     if camp:
         where = posted.jump_url if posted else rel["html_url"]
-        await camp.send(f"\U0001f680 **agentty {rel['tag_name']}** just dropped → {where}",
+        await camp.send(f"\U0001f680 **xibe {rel['tag_name']}** just dropped → {where}",
                         suppress_embeds=True)
     await client.notify(embed=e)
 
@@ -1043,7 +1046,7 @@ async def stars_loop() -> None:
                     camp = client.chan(CH_CAMPFIRE)
                     if camp:
                         await camp.send(f"\u2b50 **{cur} stars** on GitHub — thank you, pack. \U0001f43a")
-                    await client.notify(f"\u2b50 agentty crossed **{cur}** stars.")
+                    await client.notify(f"\u2b50 xibe crossed **{cur}** stars.")
                 if stars != state.get("stars"):
                     state.set("stars", stars)
                     await set_presence(stars=stars)
@@ -1057,7 +1060,7 @@ async def stars_loop() -> None:
 # ---------------------------------------------------------------------------
 
 PULSE_PROMPT = (
-    "TASK (overrides the usual answer style): you are briefing the agentty "
+    "TASK (overrides the usual answer style): you are briefing the xibe "
     "maintainer on what his Discord community said. Below is the raw chat "
     "transcript (each line ends with its message link). Do NOT use tools unless "
     "a claim genuinely needs the code. Write a tight Discord-markdown briefing "
@@ -1155,16 +1158,16 @@ async def on_ready() -> None:
             client.invite_uses = {i.code: i.uses or 0 for i in await g.invites()}
         except discord.HTTPException:
             pass
-    print(f"agentty-bot online as {client.user} (guild: {g and g.name}, owner: {client.owner_id})")
+    print(f"xibe-bot online as {client.user} (guild: {g and g.name}, owner: {client.owner_id})")
     await set_presence()
     for coro in (release_loop(), stars_loop(), daily_pulse_loop(), memory_loop()):
         asyncio.create_task(coro)
     try:
         await brain._ensure_started()
         await public_brain._ensure_started()
-        print("agentty-bot brain: ACP agents ready (owner + public)")
+        print("xibe-bot brain: ACP agents ready (owner + public)")
     except Exception as exc:
-        print(f"agentty-bot brain: NOT ready ({exc}) — will retry on demand")
+        print(f"xibe-bot brain: NOT ready ({exc}) — will retry on demand")
 
 
 @client.event
@@ -1301,11 +1304,11 @@ async def on_message(message: discord.Message) -> None:
         # the community sees (and learns from) the answers.
         if is_dm and not is_owner(message.author):
             await message.reply(
-                "I answer agentty questions in the server, where everyone can learn from them: "
+                "I answer xibe questions in the server, where everyone can learn from them: "
                 "@mention me in **#campfire** or post in **#help** \U0001f525", mention_author=False)
             return
         if not question:
-            await message.reply("Ask me anything about agentty \U0001f680 e.g. *how do I enable Smart "
+            await message.reply("Ask me anything about xibe \U0001f680 e.g. *how do I enable Smart "
                                 "Mode?* or *how does the local RAG work?*", mention_author=False)
             return
         canned = canned_reply(question)
@@ -1355,8 +1358,8 @@ def _docs_index() -> list[tuple[str, str, str]]:
 DOCS = _docs_index()
 
 
-@tree.command(name="ask", description="Ask the agentty agent anything (it reads the real source)")
-@app_commands.describe(question="Your question about agentty")
+@tree.command(name="ask", description="Ask the xibe agent anything (it reads the real source)")
+@app_commands.describe(question="Your question about xibe")
 async def ask_cmd(interaction: discord.Interaction, question: str) -> None:
     if not is_owner(interaction.user):
         if interaction.guild is None:
@@ -1379,7 +1382,7 @@ async def ask_cmd(interaction: discord.Interaction, question: str) -> None:
                         author=interaction.user, model=ACP_SMART_MODEL if smart else ACP_MODEL)
 
 
-@tree.command(name="docs", description="Find an agentty docs page")
+@tree.command(name="docs", description="Find a xibe docs page")
 @app_commands.describe(topic="Start typing — e.g. smart mode, sandbox, providers")
 async def docs_cmd(interaction: discord.Interaction, topic: str | None = None) -> None:
     if not topic:
@@ -1403,12 +1406,12 @@ async def docs_ac(interaction: discord.Interaction, current: str):
     return [app_commands.Choice(name=clip(f"{d[0]} — {d[2]}", 100), value=d[1]) for d in hits[:25]]
 
 
-@tree.command(name="install", description="How to install (or update) agentty")
+@tree.command(name="install", description="How to install (or update) xibe")
 @app_commands.rename(platform="os")
 @app_commands.choices(platform=[app_commands.Choice(name=v[0], value=k) for k, v in INSTALL.items()])
 async def install_cmd(interaction: discord.Interaction, platform: app_commands.Choice[str] | None = None) -> None:
     keys = [platform.value] if platform else list(INSTALL)
-    e = discord.Embed(title="\u2b07\ufe0f Install agentty", url=INSTALL_URL, color=BRAND,
+    e = discord.Embed(title="\u2b07\ufe0f Install xibe", url=INSTALL_URL, color=BRAND,
                       description="Run it again any time to update.")
     for k in keys:
         name, cmd = INSTALL[k]
@@ -1416,7 +1419,7 @@ async def install_cmd(interaction: discord.Interaction, platform: app_commands.C
     await interaction.response.send_message(embed=e)
 
 
-@tree.command(name="release", description="What's new in the latest (or a given) agentty release")
+@tree.command(name="release", description="What's new in the latest (or a given) xibe release")
 @app_commands.describe(version="e.g. v0.9.64 — leave empty for the latest")
 async def release_cmd(interaction: discord.Interaction, version: str | None = None) -> None:
     await interaction.response.defer()
@@ -1444,7 +1447,7 @@ async def release_ac(interaction: discord.Interaction, current: str):
             for r in rels if current.lower() in r["tag_name"].lower()][:25]
 
 
-@tree.command(name="stats", description="agentty by the numbers")
+@tree.command(name="stats", description="xibe by the numbers")
 async def stats_cmd(interaction: discord.Interaction) -> None:
     await interaction.response.defer()
     try:
@@ -1452,7 +1455,7 @@ async def stats_cmd(interaction: discord.Interaction) -> None:
     except Exception as exc:
         await interaction.followup.send(f"GitHub is being shy right now (`{type(exc).__name__}`).")
         return
-    e = discord.Embed(title="\U0001f4ca agentty by the numbers", url=REPO_URL, color=BRAND)
+    e = discord.Embed(title="\U0001f4ca xibe by the numbers", url=REPO_URL, color=BRAND)
     e.add_field(name="\u2b50 Stars", value=f"{repo['stargazers_count']:,}")
     e.add_field(name="\U0001f374 Forks", value=f"{repo['forks_count']:,}")
     e.add_field(name="\u2b07\ufe0f Release downloads", value=f"{dl:,}")
@@ -1477,7 +1480,7 @@ async def issue_cmd(interaction: discord.Interaction, number: app_commands.Range
     await interaction.followup.send(embed=issue_embed(it))
 
 
-@tree.command(name="search", description="Search agentty's GitHub issues & PRs")
+@tree.command(name="search", description="Search xibe's GitHub issues & PRs")
 @app_commands.describe(query="Words to look for", status="open, closed, or any")
 @app_commands.choices(status=[app_commands.Choice(name=s, value=s) for s in ("open", "closed", "any")])
 async def search_cmd(interaction: discord.Interaction, query: str,
@@ -1506,7 +1509,7 @@ async def search_cmd(interaction: discord.Interaction, query: str,
 async def bug_cmd(interaction: discord.Interaction) -> None:
     await interaction.response.send_modal(IssueModal(
         "", "**What happened**\n\n**What I expected**\n\n**Steps**\n1. \n\n"
-            "`agentty --version`: \nOS / terminal: "))
+            "`xibe --version`: \nOS / terminal: "))
 
 
 @tree.context_menu(name="Send to GitHub issue")
@@ -1554,9 +1557,9 @@ async def notify_cmd(interaction: discord.Interaction, gh_mode: app_commands.Cho
 
 @tree.command(name="help", description="What can this bot do?")
 async def help_cmd(interaction: discord.Interaction) -> None:
-    e = discord.Embed(title="agentty bot", color=BRAND, description=(
-        "I'm agentty itself, running against its own source. I read the code before I answer.\n\n"
-        "**Ask:** @mention me, reply to me, or `/ask`, about anything agentty. Reply to my answer to keep going.\n"
+    e = discord.Embed(title="xibe bot", color=BRAND, description=(
+        "I'm xibe itself, running against its own source. I read the code before I answer.\n\n"
+        "**Ask:** @mention me, reply to me, or `/ask`, about anything xibe. Reply to my answer to keep going.\n"
         "**#help:** post a question and you get a thread with an answer right away.\n"
         "**GitHub:** write `#123` to show an issue, or right-click a message → Apps → "
         "*Send to GitHub issue*.\n\n"
