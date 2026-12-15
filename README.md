@@ -2,7 +2,7 @@
 
 Everything for the [xibe](https://github.com/xibe-ai/xibe) community:
 the Discord bot, the server provisioner, and brand assets.
-xibe used to be called agentty; the IRC channel is still `#agentty` on Libera.
+xibe used to be called agentty. IRC: `#xibe` on Libera (`#agentty` points there).
 
 ## Layout
 
